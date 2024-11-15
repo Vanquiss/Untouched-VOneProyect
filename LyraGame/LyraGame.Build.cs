@@ -42,7 +42,7 @@ public class LyraGame : ModuleRules
 				"Niagara",
 				"AsyncMixin",
 				"ControlFlows",
-				"PropertyPath","GameplayStateTreeModule", "StateTreeModule","CommonUI", "CommonInput"
+				"PropertyPath","GameplayStateTreeModule", "StateTreeModule","CommonUI", "CommonInput","CollisionAnalyzer"
 			}
 		);
 

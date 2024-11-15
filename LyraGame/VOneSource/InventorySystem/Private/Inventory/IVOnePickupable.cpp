@@ -46,7 +46,7 @@ void UVOnePickupableStatics::AddPickupToInventory(UVOneInventoryManagerComponent
 
 		for (const FVOnePickupInstance& Instance : PickupInventory.Instances)
 		{
-			InventoryComponent->AddItemInstance(Instance.Item);
+			//InventoryComponent->AddItemInstance(Instance.Item);
 		}
 	}
 }

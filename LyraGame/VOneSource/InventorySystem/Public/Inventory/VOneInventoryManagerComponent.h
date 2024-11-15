@@ -82,6 +82,8 @@ struct FVOneInventoryList : public FFastArraySerializer
 
 	TArray<UVOneInventoryItemInstance*> GetAllItems() const;
 
+	int32 CountAllItems();
+
 public:
 	//~FFastArraySerializer contract
 	void PreReplicatedRemove(const TArrayView<int32> RemovedIndices, int32 FinalSize);
@@ -93,6 +95,9 @@ public:
 	{
 		return FFastArraySerializer::FastArrayDeltaSerialize<FVOneInventoryEntry, FVOneInventoryList>(Entries, DeltaParms, *this);
 	}
+
+	UVOneInventoryItemInstance*  GetInstanceFromSlotID(int32 InSlotID);
+	int32 GetSlotIDFromInstance(UVOneInventoryItemInstance* InInstance) const;
 
 	UVOneInventoryItemInstance* AddEntry(TSubclassOf<UVOneInventoryItemDefinition> ItemClass, int32 StackCount);
 	void AddEntry(UVOneInventoryItemInstance* Instance);
@@ -109,6 +114,18 @@ private:
 	// Replicated list of items
 	UPROPERTY()
 	TArray<FVOneInventoryEntry> Entries;
+
+	UPROPERTY()
+	TMap<int32,UVOneInventoryItemInstance*> SlotsToInstanceMap;
+	
+	UPROPERTY()
+	int32 SlotID = -1;
+
+
+	//Size by Slots amount
+	UPROPERTY()
+	int32 InventorySize = 20;
+
 
 	UPROPERTY(NotReplicated)
 	TObjectPtr<UActorComponent> OwnerComponent;
@@ -150,11 +167,26 @@ public:
 	UFUNCTION(BlueprintCallable, BlueprintAuthorityOnly, Category=Inventory)
 	bool CanAddItemDefinition(TSubclassOf<UVOneInventoryItemDefinition> ItemDef, int32 StackCount = 1);
 
+	UFUNCTION(BlueprintCallable, Category=Inventory)
+	void SetInventorySize(int32 NewSize);
+
+	UFUNCTION(BlueprintCallable, BlueprintPure,Category=Inventory)
+	int32 GetInventorySize();
+	
+	UFUNCTION(BlueprintCallable,BlueprintPure, Category=Inventory)
+	int32 GetCurrentSlotID();
+
+	UFUNCTION(BlueprintCallable, Category=Inventory)
+	int32 GetInventorySlotIDFromInstance(UVOneInventoryItemInstance* InInstance) const;
+
+	UFUNCTION(BlueprintCallable, Category=Inventory)
+	UVOneInventoryItemInstance* GetInventoryItemFromSlotID(int32 SlotID);
+	
 	UFUNCTION(BlueprintCallable, BlueprintAuthorityOnly, Category=Inventory)
 	UVOneInventoryItemInstance* AddItemDefinition(TSubclassOf<UVOneInventoryItemDefinition> ItemDef, int32 StackCount = 1);
 
 	UFUNCTION(BlueprintCallable, BlueprintAuthorityOnly, Category=Inventory)
-	void AddItemInstance(UVOneInventoryItemInstance* ItemInstance);
+	void AddStackItemInstance(UVOneInventoryItemInstance* ItemInstance, int32 StackCount);
 
 	UFUNCTION(BlueprintCallable, BlueprintAuthorityOnly, Category=Inventory)
 	void RemoveItemInstance(UVOneInventoryItemInstance* ItemInstance);
@@ -165,16 +197,26 @@ public:
 	UFUNCTION(BlueprintCallable, Category=Inventory, BlueprintPure)
 	UVOneInventoryItemInstance* FindFirstItemStackByDefinition(TSubclassOf<UVOneInventoryItemDefinition> ItemDef) const;
 
+	UFUNCTION(BlueprintCallable, Category=Inventory, BlueprintPure)
+	int32 GetTotalItemFullStacksByDefinition(TSubclassOf<UVOneInventoryItemDefinition> ItemDef) const;
+
+	UFUNCTION(BlueprintCallable, Category=Inventory, BlueprintPure)
 	int32 GetTotalItemCountByDefinition(TSubclassOf<UVOneInventoryItemDefinition> ItemDef) const;
+
+	UFUNCTION(BlueprintCallable, Category=Inventory)
 	bool ConsumeItemsByDefinition(TSubclassOf<UVOneInventoryItemDefinition> ItemDef, int32 NumToConsume);
 
+	UFUNCTION(BlueprintCallable, Category=Inventory)
+	int32 GetItemsNum();
+
+	
 	//~UObject interface
 	virtual bool ReplicateSubobjects(class UActorChannel* Channel, class FOutBunch* Bunch, FReplicationFlags* RepFlags) override;
 	virtual void ReadyForReplication() override;
 	//~End of UObject interface
 
 private:
-	UPROPERTY(Replicated)
+	UPROPERTY()
 	FVOneInventoryList InventoryList;
            
 };

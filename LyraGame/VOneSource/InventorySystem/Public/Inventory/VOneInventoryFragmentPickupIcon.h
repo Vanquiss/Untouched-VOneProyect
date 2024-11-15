@@ -21,6 +21,9 @@ public:
 
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category=Appearance)
 	TObjectPtr<USkeletalMesh> SkeletalMesh;
+	
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category=Appearance)
+	TObjectPtr<UStaticMeshComponent> StaticMesh;
 
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category=Appearance)
 	FText DisplayName;

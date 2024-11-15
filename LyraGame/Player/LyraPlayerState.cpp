@@ -195,11 +195,14 @@ void ALyraPlayerState::SetPawnData(const ULyraPawnData* InPawnData)
 		return;
 	}
 
-	if (PawnData)
-	{
-		UE_LOG(LogLyra, Error, TEXT("Trying to set PawnData [%s] on player state [%s] that already has valid PawnData [%s]."), *GetNameSafe(InPawnData), *GetNameSafe(this), *GetNameSafe(PawnData));
-		return;
-	}
+	
+	//@GameChange: Removed this check to allow for the PawnData to be set multiple times. 
+	// if (PawnData)
+	// {
+	// 	
+	// 	UE_LOG(LogLyra, Error, TEXT("Trying to set PawnData [%s] on player state [%s] that already has valid PawnData [%s]."), *GetNameSafe(InPawnData), *GetNameSafe(this), *GetNameSafe(PawnData));
+	// 	return;
+	// }
 
 	MARK_PROPERTY_DIRTY_FROM_NAME(ThisClass, PawnData, this);
 	PawnData = InPawnData;

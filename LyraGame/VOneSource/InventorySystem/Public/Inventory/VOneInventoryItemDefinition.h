@@ -46,8 +46,19 @@ public:
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category=Display)
 	FText DisplayName;
 
+	
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category=Display, Instanced)
 	TArray<TObjectPtr<UVOneInventoryItemFragment>> Fragments;
+	
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category=Display)
+	int32 MaxStacks = 1;
+
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category=Display)
+	int32 MaxStackSize = 1;
+
+	UPROPERTY()
+	UVOneInventoryItemInstance* LastAddedInstance = nullptr;
+	
 
 public:
 	const UVOneInventoryItemFragment* FindFragmentByClass(TSubclassOf<UVOneInventoryItemFragment> FragmentClass) const;

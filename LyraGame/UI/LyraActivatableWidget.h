@@ -35,13 +35,18 @@ public:
 #if WITH_EDITOR
 	virtual void ValidateCompiledWidgetTree(const UWidgetTree& BlueprintWidgetTree, class IWidgetCompilerLog& CompileLog) const override;
 #endif
+
+
+	//VOne:
+	UFUNCTION(BlueprintCallable, Category = "Lyra")
+	void SetLyraWidgetInputConfig(ELyraWidgetInputMode InInputConfig);
 	
 protected:
 	/** The desired input mode to use while this UI is activated, for example do you want key presses to still reach the game/player controller? */
-	UPROPERTY(EditDefaultsOnly, Category = Input)
+	UPROPERTY(BlueprintReadWrite,EditAnywhere, Category = VOneInput)
 	ELyraWidgetInputMode InputConfig = ELyraWidgetInputMode::Default;
 
 	/** The desired mouse behavior when the game gets input. */
-	UPROPERTY(EditDefaultsOnly, Category = Input)
+	UPROPERTY(EditDefaultsOnly, Category = VOneInput)
 	EMouseCaptureMode GameMouseCaptureMode = EMouseCaptureMode::CapturePermanently;
 };

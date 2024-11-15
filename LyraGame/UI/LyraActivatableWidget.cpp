@@ -1,7 +1,6 @@
 // Copyright Epic Games, Inc. All Rights Reserved.
 
 #include "LyraActivatableWidget.h"
-
 #include "Editor/WidgetCompilerLog.h"
 
 #include UE_INLINE_GENERATED_CPP_BY_NAME(LyraActivatableWidget)
@@ -47,6 +46,12 @@ void ULyraActivatableWidget::ValidateCompiledWidgetTree(const UWidgetTree& Bluep
 			CompileLog.Note(LOCTEXT("ValidateGetDesiredFocusTarget_Note", "GetDesiredFocusTarget wasn't implemented, you're going to have trouble using gamepads on this screen.  If it was implemented in the native base class you can ignore this message."));
 		}
 	}
+}
+
+void ULyraActivatableWidget::SetLyraWidgetInputConfig(ELyraWidgetInputMode InWidgetInputConfig)
+{
+	
+	InputConfig = InWidgetInputConfig;
 }
 
 #endif

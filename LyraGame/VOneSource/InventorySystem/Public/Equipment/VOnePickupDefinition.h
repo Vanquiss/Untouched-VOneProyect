@@ -55,7 +55,7 @@ public:
 
 
 UCLASS(Blueprintable, BlueprintType, Const, Meta = (DisplayName = "VOne Weapon Pickup Data", ShortTooltip = "Data asset used to configure a weapon pickup."))
-class UVOneWeaponPickupDefinition : public UVOnePickupDefinition
+class UVOneItemPickupDefinition : public UVOnePickupDefinition
 {
 	GENERATED_BODY()
 

@@ -28,6 +28,32 @@ void UVOneInventoryItemInstance::GetLifetimeReplicatedProps(TArray<FLifetimeProp
 }
 
 #if UE_WITH_IRIS
+int32 UVOneInventoryItemInstance::AddStackToCurrentStack(int32 StackToAdd)
+{
+	int32 CurrentStackSizeCopy = CurrentStackSize;
+	int32 StackSizeAux = CurrentStackSizeCopy + StackToAdd;
+
+	int32 Remainder = 0;
+
+	if(StackSizeAux < MaxStackSize)
+	{
+		CurrentStackSize =  CurrentStackSize + StackToAdd;
+	}
+	
+	if(StackSizeAux > MaxStackSize)
+	{
+		Remainder = StackSizeAux - MaxStackSize;
+		CurrentStackSize = MaxStackSize;
+	}
+
+	if(StackSizeAux == MaxStackSize)
+	{
+		CurrentStackSize = MaxStackSize;
+	}
+	
+	return Remainder;
+}
+
 void UVOneInventoryItemInstance::RegisterReplicationFragments(UE::Net::FFragmentRegistrationContext& Context, UE::Net::EFragmentRegistrationFlags RegistrationFlags)
 {
 	using namespace UE::Net;

@@ -60,6 +60,23 @@ public:
 		return (ResultClass*)FindFragmentByClass(ResultClass::StaticClass());
 	}
 
+
+	//A instance only storage 1 stack, if stack is full, a new instance of the same item def should be created, then ItemDef Defines
+	//how many Stacks can exist of the same item instance.
+	//When we add a new Item Def, we asign the item def MaxStackSize to this variable.
+	UPROPERTY(BlueprintReadWrite, Category=Inventory)
+	int32 MaxStackSize;
+
+	UPROPERTY(BlueprintReadWrite, Category=Inventory)
+	int32 CurrentStackSize;
+
+	
+	UFUNCTION(BlueprintCallable, Category=Inventory)
+	bool IsStackFull(){if (CurrentStackSize == MaxStackSize) return true; return false;};
+	
+	UFUNCTION(BlueprintCallable, Category=Inventory)
+	int32 AddStackToCurrentStack(int32 StackToAdd);
+
 private:
 #if UE_WITH_IRIS
 	/** Register all replication fragments */

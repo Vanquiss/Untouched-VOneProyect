@@ -30,15 +30,15 @@ struct FLyraAbilitySet_GameplayAbility
 public:
 
 	// Gameplay ability to grant.
-	UPROPERTY(EditDefaultsOnly)
+	UPROPERTY(EditAnywhere)
 	TSubclassOf<ULyraGameplayAbility> Ability = nullptr;
 
 	// Level of ability to grant.
-	UPROPERTY(EditDefaultsOnly)
+	UPROPERTY(EditAnywhere)
 	int32 AbilityLevel = 1;
 
 	// Tag used to process input for the ability.
-	UPROPERTY(EditDefaultsOnly, Meta = (Categories = "InputTag"))
+	UPROPERTY(EditAnywhere, Meta = (Categories = "InputTag"))
 	FGameplayTag InputTag;
 };
 
@@ -97,6 +97,7 @@ public:
 	void AddGameplayEffectHandle(const FActiveGameplayEffectHandle& Handle);
 	void AddAttributeSet(UAttributeSet* Set);
 
+	//Removes Everything that was granted by the ability set
 	void TakeFromAbilitySystem(ULyraAbilitySystemComponent* LyraASC);
 
 protected:
@@ -136,14 +137,16 @@ public:
 protected:
 
 	// Gameplay abilities to grant when this ability set is granted.
-	UPROPERTY(EditDefaultsOnly, Category = "Gameplay Abilities", meta=(TitleProperty=Ability))
+	UPROPERTY(EditInstanceOnly, Category = "Gameplay Abilities", meta=(TitleProperty=Ability))
 	TArray<FLyraAbilitySet_GameplayAbility> GrantedGameplayAbilities;
 
 	// Gameplay effects to grant when this ability set is granted.
-	UPROPERTY(EditDefaultsOnly, Category = "Gameplay Effects", meta=(TitleProperty=GameplayEffect))
+	UPROPERTY(EditInstanceOnly, Category = "Gameplay Effects", meta=(TitleProperty=GameplayEffect))
 	TArray<FLyraAbilitySet_GameplayEffect> GrantedGameplayEffects;
 
 	// Attribute sets to grant when this ability set is granted.
 	UPROPERTY(EditDefaultsOnly, Category = "Attribute Sets", meta=(TitleProperty=AttributeSet))
 	TArray<FLyraAbilitySet_AttributeSet> GrantedAttributes;
+
+	
 };
