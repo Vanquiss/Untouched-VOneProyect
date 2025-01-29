@@ -5,6 +5,7 @@
 #include "CoreMinimal.h"
 #include "UObject/Object.h"
 #include "Templates/SubclassOf.h"
+#include "VOneSource/CompetenceSystem/CompetenceProfileComponent/VOneAbilitySet.h"
 #include "VOneEquipmentDefinition.generated.h"
 
 
@@ -51,9 +52,9 @@ public:
 	TSubclassOf<UVOneEquipmentInstance> InstanceType;
 
 	// Gameplay ability sets to grant when this is equipped
-	//@TODO: LYRA DEPENDENCY
+	
 	UPROPERTY(EditDefaultsOnly, Category=Equipment)
-	TArray<TObjectPtr<const ULyraAbilitySet>> AbilitySetsToGrant;
+	TArray<TObjectPtr<const UVOneAbilitySet>> AbilitySetsToGrant;
 
 	// Actors to spawn on the pawn when this is equipped
 	UPROPERTY(EditDefaultsOnly, Category=Equipment)

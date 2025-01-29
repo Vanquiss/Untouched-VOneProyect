@@ -73,9 +73,13 @@ public:
 	
 	UFUNCTION(BlueprintCallable, Category=Inventory)
 	bool IsStackFull(){if (CurrentStackSize == MaxStackSize) return true; return false;};
-	
+
+	//Add a stack to the current stack, if the stack is full, return the remainder
 	UFUNCTION(BlueprintCallable, Category=Inventory)
 	int32 AddStackToCurrentStack(int32 StackToAdd);
+
+	UFUNCTION(BlueprintCallable, Category=Inventory)
+	int32 SubstrackStackToCurrentStack(int32 StackToSubstrack);
 
 private:
 #if UE_WITH_IRIS
@@ -91,7 +95,11 @@ private:
 	UPROPERTY(Replicated)
 	FGameplayTagStackContainer StatTags;
 
+public:
 	// The item definition
-	UPROPERTY(Replicated)
+	UPROPERTY(BlueprintReadOnly, Category=Inventory)
+	FString ItemType;
+	
+	UPROPERTY(Replicated, BlueprintReadOnly, Category=Inventory)
 	TSubclassOf<UVOneInventoryItemDefinition> ItemDef;
 };

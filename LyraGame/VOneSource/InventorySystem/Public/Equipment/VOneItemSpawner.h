@@ -26,11 +26,14 @@ protected:
 
 
 protected:
-	//Data asset used to configure a Weapon Spawner
-	UPROPERTY(EditInstanceOnly, BlueprintReadOnly, Category = "VOne|ItemPickup")
-	TObjectPtr<UVOneItemPickupDefinition> ItemDefinition;
+	
 
 public:
+
+	//Data asset used to configure a Weapon Spawner
+	UPROPERTY(BlueprintReadWrite,VisibleAnywhere,Category = "VOne|ItemPickup")
+	TObjectPtr<UVOneItemPickupDefinition> ItemDefinition;
+	
 	// Called every frame
 	virtual void Tick(float DeltaTime) override;
 

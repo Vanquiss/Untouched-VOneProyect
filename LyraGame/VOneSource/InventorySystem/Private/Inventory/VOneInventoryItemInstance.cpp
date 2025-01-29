@@ -54,6 +54,35 @@ int32 UVOneInventoryItemInstance::AddStackToCurrentStack(int32 StackToAdd)
 	return Remainder;
 }
 
+
+int32 UVOneInventoryItemInstance::SubstrackStackToCurrentStack(int32 StackToSubstract)
+{
+	int32 CurrentStackSizeCopy = CurrentStackSize;
+	int32 StackSizeAux = CurrentStackSizeCopy - StackToSubstract;
+
+	int32 Remainder = 0;
+
+	if(StackSizeAux > 0)
+	{
+		CurrentStackSize =  CurrentStackSize - StackToSubstract;
+	}
+	
+	if(StackSizeAux < 0)
+	{
+		//El resto es el numero negactivo de la resta y el actual queda en 0
+		Remainder = StackSizeAux;
+		CurrentStackSize = 0;
+	}
+
+	if(StackSizeAux == 0)
+	{
+		CurrentStackSize = 0;
+	}
+	
+	return Remainder;
+}
+
+
 void UVOneInventoryItemInstance::RegisterReplicationFragments(UE::Net::FFragmentRegistrationContext& Context, UE::Net::EFragmentRegistrationFlags RegistrationFlags)
 {
 	using namespace UE::Net;

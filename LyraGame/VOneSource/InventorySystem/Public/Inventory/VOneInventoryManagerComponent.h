@@ -3,6 +3,7 @@
 #pragma once
 
 #include "CoreMinimal.h"
+#include "GameplayTagContainer.h"
 #include "Components/ActorComponent.h"
 #include "Net/Serialization/FastArraySerializer.h"
 #include "VOneInventoryManagerComponent.generated.h"
@@ -20,7 +21,7 @@ struct FNetDeltaSerializeInfo;
 struct FReplicationFlags; 
 
 /** A message when an item is added to the inventory */
-USTRUCT(BlueprintType)
+USTRUCT(BlueprintType,Blueprintable)
 struct FVOneInventoryChangeMessage
 {
 	GENERATED_BODY()
@@ -40,6 +41,32 @@ struct FVOneInventoryChangeMessage
 };
 
 /** A single entry in an inventory */
+
+
+USTRUCT(BlueprintType,Blueprintable)
+struct FVOneInventorySlotMessage
+{
+	GENERATED_BODY()
+
+private:
+	friend FVOneInventoryList;
+	friend UVOneInventoryManagerComponent;
+
+public:
+	UPROPERTY(BlueprintReadWrite,Blueprintable, Category=Inventory)
+	UVOneInventoryItemInstance* ItemInstance = nullptr;
+	
+	UPROPERTY(BlueprintReadWrite,Blueprintable, Category=Inventory)
+	AActor* Owner = nullptr;
+	
+	UPROPERTY(BlueprintReadWrite,Blueprintable, Category=Inventory)
+	int32 Slot_ID;
+	
+};
+
+	
+
+
 USTRUCT(BlueprintType)
 struct FVOneInventoryEntry : public FFastArraySerializerItem
 {
@@ -106,6 +133,7 @@ public:
 
 private:
 	void BroadcastChangeMessage(FVOneInventoryEntry& Entry, int32 OldCount, int32 NewCount);
+	void BroadcastSlotChangedMessage(FGameplayTag ChannelTag,FVOneInventorySlotMessage OutgoingMessage);
 
 private:
 	friend UVOneInventoryManagerComponent;
@@ -167,6 +195,9 @@ public:
 	UFUNCTION(BlueprintCallable, BlueprintAuthorityOnly, Category=Inventory)
 	bool CanAddItemDefinition(TSubclassOf<UVOneInventoryItemDefinition> ItemDef, int32 StackCount = 1);
 
+	UFUNCTION(BlueprintCallable, BlueprintAuthorityOnly, Category=Inventory)
+	bool CanAddStackToInstance(UVOneInventoryItemInstance* ItemInstance, int32 StackCount = 1);
+
 	UFUNCTION(BlueprintCallable, Category=Inventory)
 	void SetInventorySize(int32 NewSize);
 
@@ -181,15 +212,24 @@ public:
 
 	UFUNCTION(BlueprintCallable, Category=Inventory)
 	UVOneInventoryItemInstance* GetInventoryItemFromSlotID(int32 SlotID);
+
+	UFUNCTION(BlueprintCallable, Category=Inventory)
+	void SendNewSlotMessage(FGameplayTag ChannelTag,FVOneInventorySlotMessage OutgoingMessage);
 	
 	UFUNCTION(BlueprintCallable, BlueprintAuthorityOnly, Category=Inventory)
 	UVOneInventoryItemInstance* AddItemDefinition(TSubclassOf<UVOneInventoryItemDefinition> ItemDef, int32 StackCount = 1);
 
 	UFUNCTION(BlueprintCallable, BlueprintAuthorityOnly, Category=Inventory)
 	void AddStackItemInstance(UVOneInventoryItemInstance* ItemInstance, int32 StackCount);
+	
+	UFUNCTION(BlueprintCallable, BlueprintAuthorityOnly, Category=Inventory)
+	int32 SubstraclStackItemInstance(UVOneInventoryItemInstance* ItemInstance, int32 StackCount);
+
+	UFUNCTION()
+	void OnRep_InventorySlot(UVOneInventoryItemInstance* ItemInstance);
 
 	UFUNCTION(BlueprintCallable, BlueprintAuthorityOnly, Category=Inventory)
-	void RemoveItemInstance(UVOneInventoryItemInstance* ItemInstance);
+	bool RemoveItemInstance(UVOneInventoryItemInstance* ItemInstance, int32 StackCount);
 
 	UFUNCTION(BlueprintCallable, Category=Inventory, BlueprintPure=false)
 	TArray<UVOneInventoryItemInstance*> GetAllItems() const;

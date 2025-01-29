@@ -25,15 +25,15 @@ class LYRAGAME_API UVOnePickupDefinition : public UDataAsset
 public:
 
 	//Defines the pickup's actors to spawn, abilities to grant, and tags to add
-	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Lyra|Pickup|Equipment")
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Lyra|Pickup|Equipment")
 	TSubclassOf<UVOneInventoryItemDefinition> InventoryItemDefinition;
 
 	//Visual representation of the pickup
-	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "VOne|Pickup|Mesh")
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "VOne|Pickup|Mesh")
 	TObjectPtr<UStaticMesh> DisplayMesh;
 
 	//Cool down time between pickups in seconds
-	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "VOne|Pickup")
+	UPROPERTY(EditDefaultsOnly, BlueprintReadWrite, Category = "VOne|Pickup")
 	int32 SpawnCoolDownSeconds;
 
 	//Sound to play when picked up

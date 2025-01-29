@@ -2,6 +2,8 @@
 #pragma once
 #include "VOneSource/InventorySystem/Public/Inventory/VOneInventoryManagerComponent.h"
 
+#include "AITestsCommon.h"
+#include "AITestsCommon.h"
 #include "Engine/ActorChannel.h"
 #include "Engine/World.h"
 #include "GameFramework/GameplayMessageSubsystem.h"
@@ -117,7 +119,16 @@ void FVOneInventoryList::BroadcastChangeMessage(FVOneInventoryEntry& Entry, int3
 	Message.Delta = NewCount - OldCount;
 
 	UGameplayMessageSubsystem& MessageSystem = UGameplayMessageSubsystem::Get(OwnerComponent->GetWorld());
+	
 	MessageSystem.BroadcastMessage(TAG_Lyra_Inventory_Message_StackChanged, Message);
+}
+
+void FVOneInventoryList::BroadcastSlotChangedMessage(FGameplayTag ChannelTag, FVOneInventorySlotMessage OutgoingMessage)
+{
+	UGameplayMessageSubsystem& MessageSubsystem = UGameplayMessageSubsystem::Get(OwnerComponent->GetWorld());
+
+
+	MessageSubsystem.BroadcastMessage(ChannelTag, OutgoingMessage);
 }
 
 UVOneInventoryItemInstance* FVOneInventoryList::AddEntry(TSubclassOf<UVOneInventoryItemDefinition> ItemDef, int32 StackCount)
@@ -135,11 +146,12 @@ UVOneInventoryItemInstance* FVOneInventoryList::AddEntry(TSubclassOf<UVOneInvent
 	NewEntry.Instance->MaxStackSize = GetDefault<UVOneInventoryItemDefinition>(ItemDef)->MaxStackSize;
 	
 	//Asig slot id to each entire, so each instance(stack) of a item has a unique slot id
-	if(SlotID >= InventorySize)
+	
+	if(SlotID + 1 > InventorySize)
 	{
 		return nullptr;
 	}
-
+	
 	SlotID += 1;
 	SlotsToInstanceMap.Add(SlotID, NewEntry.Instance);
 	ItemDef->GetDefaultObject<UVOneInventoryItemDefinition>()->LastAddedInstance = NewEntry.Instance;
@@ -151,13 +163,26 @@ UVOneInventoryItemInstance* FVOneInventoryList::AddEntry(TSubclassOf<UVOneInvent
 			Fragment->OnInstanceCreated(NewEntry.Instance);
 		}
 	}
+	
 	//NewEntry.StackCount = NewEntry.StackCount + StackCount;
 	//NewEntry.StackCount = StackCount;
 	Result = NewEntry.Instance;
 
+
+	//Send to UI the new slot
+	FVOneInventorySlotMessage SlotMessage;
+	SlotMessage.Owner = OwnerComponent->GetOwner();
+	SlotMessage.ItemInstance = Result;
+	SlotMessage.Slot_ID = GetSlotIDFromInstance(Result);
+	UGameplayTagsManager& TagManager = UGameplayTagsManager::Get();
+	FGameplayTag Tag = TagManager.RequestGameplayTag(FName("AVOneInventorySystem.UIMessage.CreateSlot"));
+	FGameplayTag Tag2 = TagManager.RequestGameplayTag(FName("AVOneInventorySystem.UIMessage.UpdateInventorySlot"));
+	BroadcastSlotChangedMessage( Tag,SlotMessage);
+	BroadcastSlotChangedMessage( Tag2,SlotMessage);
+	
+	
 	//const UVOneInventoryItemDefinition* ItemCDO = GetDefault<UVOneInventoryItemDefinition>(ItemDef);
 	MarkItemDirty(NewEntry);
-
 	return Result;
 }
 
@@ -174,6 +199,18 @@ void FVOneInventoryList::RemoveEntry(UVOneInventoryItemInstance* Instance)
 		if (Entry.Instance == Instance)
 		{
 			EntryIt.RemoveCurrent();
+		
+			
+			if(SlotID - 1 < 0)
+			{
+				return;
+			}
+			
+			
+			SlotsToInstanceMap.Remove(GetSlotIDFromInstance(Instance));
+			///We must remove the last added instance of the item def
+			Instance->GetItemDef()->GetDefaultObject<UVOneInventoryItemDefinition>()->LastAddedInstance = nullptr;
+			Instance = nullptr;
 			MarkArrayDirty();
 		}
 	}
@@ -219,9 +256,33 @@ bool UVOneInventoryManagerComponent::CanAddItemDefinition(TSubclassOf<UVOneInven
 		return false;
 	}
 
-	
+
 	
 	return true;
+}
+
+bool UVOneInventoryManagerComponent::CanAddStackToInstance(UVOneInventoryItemInstance* ItemInstance, int32 StackCount)
+{
+		
+	//If ItemDef already exists in the inventory, we must chek if:
+	
+	
+	if(ItemInstance != nullptr)
+	{
+		
+		int32 TempStackSize = ItemInstance->CurrentStackSize;
+
+		if(TempStackSize + StackCount > ItemInstance->MaxStackSize)
+		{
+			return false;
+		}else
+		{
+			return true;
+		}
+	
+	}
+	return false;
+	
 }
 
 void UVOneInventoryManagerComponent::SetInventorySize(int32 NewSize)
@@ -250,6 +311,15 @@ UVOneInventoryItemInstance* UVOneInventoryManagerComponent::GetInventoryItemFrom
 	return InventoryList.GetInstanceFromSlotID(InSlotID);
 }
 
+void UVOneInventoryManagerComponent::SendNewSlotMessage(FGameplayTag ChannelTag,FVOneInventorySlotMessage OutgoingMessage)
+{
+	UGameplayMessageSubsystem& MessageSubsystem = UGameplayMessageSubsystem::Get(this);
+
+
+	MessageSubsystem.BroadcastMessage(ChannelTag, OutgoingMessage);
+	
+}
+
 UVOneInventoryItemInstance* UVOneInventoryManagerComponent::AddItemDefinition(TSubclassOf<UVOneInventoryItemDefinition> ItemDef, int32 StackCount)
 {
 	UVOneInventoryItemInstance* Result = nullptr;
@@ -264,13 +334,16 @@ UVOneInventoryItemInstance* UVOneInventoryManagerComponent::AddItemDefinition(TS
 	 *
 	 */
 		
-	//Result = FindFirstItemStackByDefinition(ItemDef);
+	Result = FindFirstItemStackByDefinition(ItemDef);
 	//Check if this item def has been added before
-	Result = ItemDef->GetDefaultObject<UVOneInventoryItemDefinition>()->LastAddedInstance;
+	//Result = ItemDef->GetDefaultObject<UVOneInventoryItemDefinition>()->LastAddedInstance;
 	if(Result == nullptr)
 	{
 		Result = InventoryList.AddEntry(ItemDef, StackCount);
 		AddStackItemInstance(Result, StackCount);
+		//After adding stack, update the UI with the new values
+		OnRep_InventorySlot(Result);
+		
 		if (IsUsingRegisteredSubObjectList() && IsReadyForReplication() && Result)
 		{
 			AddReplicatedSubObject(Result);
@@ -296,36 +369,72 @@ UVOneInventoryItemInstance* UVOneInventoryManagerComponent::AddItemDefinition(TS
 		Result = InventoryList.AddEntry(ItemDef, StackCount);
 		
 		AddStackItemInstance(Result, StackCount);
-		
+		//After adding stack, update the UI with the new values
+		OnRep_InventorySlot(Result);
 		
         if (IsUsingRegisteredSubObjectList() && IsReadyForReplication() && Result)
         {
             AddReplicatedSubObject(Result);
+        	//After adding stack, update the UI with the new values
+        	//OnRep_InventorySlot(Result);
         }
-		
-		
 	}else
 	{
 		//If the stack is not full, we can add the stack to the existing stack
 		AddStackItemInstance(Result, StackCount);
+		//After adding stack, update the UI with the new values
+		OnRep_InventorySlot(Result);
 	}
-		
-
 	
 	return Result;
 }
 
 void UVOneInventoryManagerComponent::AddStackItemInstance(UVOneInventoryItemInstance* ItemInstance, int32 StackCount)
 {
-	//We add a stack to current stack, most of the time, he stack will be 1, but to move stacks between inventories, we must be able to add more than a stack of 1
+	//We add a stack to current stack, most of the time, The stack will be 1, but to move stacks between inventories, we must be able to add more than a stack of 1
 	int32 Remainder = ItemInstance->AddStackToCurrentStack(StackCount);
 	if(Remainder > 0)
 	{
 		//If there's a remainder, we must create a new stack with the remainder of the stack until all stacks allowed are full
 		UVOneInventoryItemInstance* RecursiveResult = nullptr;
 		RecursiveResult = AddItemDefinition(ItemInstance->GetItemDef(), Remainder);
+		
+		
+		
 	}
 }
+
+int32 UVOneInventoryManagerComponent::SubstraclStackItemInstance(UVOneInventoryItemInstance* ItemInstance, int32 StackCount)
+{
+	//We add a stack to current stack, most of the time, The stack will be 1, but to move stacks between inventories, we must be able to add more than a stack of 1
+	int32 Remainder = ItemInstance->SubstrackStackToCurrentStack(StackCount);
+
+	//@todo: Implement recursive substraction of stacks, Right now when we try to remove a item instance we pass the same item
+	//instance that where just deleted, we should pass the item instance (if exist) that we want to substrack the remainder 
+	
+	//If remainder < 0, means that we substrack higher amount of the current stack size, so we should check if there is other stacks left to substrack the remainder
+	// if(Remainder < 0)
+	// {
+	// 	//If there's a remainder, we must create a new stack with the remainder of the stack until all stacks allowed are full
+	// 	InventoryList.RemoveEntry(ItemInstance);
+	// 	RemoveItemInstance(ItemInstance, StackCount);
+	// }
+
+	return Remainder;
+}
+
+void UVOneInventoryManagerComponent::OnRep_InventorySlot(UVOneInventoryItemInstance* ItemInstance)
+{
+	//After adding stack, update the UI with the new values
+	FVOneInventorySlotMessage SlotMessage;
+	SlotMessage.Owner = this->GetOwner();
+	SlotMessage.ItemInstance = ItemInstance;
+	SlotMessage.Slot_ID = InventoryList.GetSlotIDFromInstance(ItemInstance);
+	UGameplayTagsManager& TagManager = UGameplayTagsManager::Get();
+	FGameplayTag Tag = TagManager.RequestGameplayTag(FName("AVOneInventorySystem.UIMessage.UpdateInventorySlot"));
+	SendNewSlotMessage( Tag,SlotMessage);
+}
+
 
 // void UVOneInventoryManagerComponent::AddItemInstance(UVOneInventoryItemInstance* ItemInstance)
 // {
@@ -336,14 +445,27 @@ void UVOneInventoryManagerComponent::AddStackItemInstance(UVOneInventoryItemInst
 // 	}
 // }
 
-void UVOneInventoryManagerComponent::RemoveItemInstance(UVOneInventoryItemInstance* ItemInstance)
+bool UVOneInventoryManagerComponent::RemoveItemInstance(UVOneInventoryItemInstance* ItemInstance, int32 StackCount)
 {
-	InventoryList.RemoveEntry(ItemInstance);
+	//Deleted Instance var is used (or should be) for check if we must destroy slots in UI
+	//todo: change it to send the message directly from here 
 
+	bool DeletedInstance = false;
+	//InventoryList.RemoveEntry(ItemInstance);
+	int32 Remainder = SubstraclStackItemInstance(ItemInstance, StackCount);
+	if(Remainder <=  0)
+	{
+		InventoryList.RemoveEntry(ItemInstance);
+		DeletedInstance = true;
+		RemoveReplicatedSubObject(ItemInstance);
+	}
+	
 	if (ItemInstance && IsUsingRegisteredSubObjectList())
 	{
 		RemoveReplicatedSubObject(ItemInstance);
 	}
+
+	return DeletedInstance;
 }
 
 TArray<UVOneInventoryItemInstance*> UVOneInventoryManagerComponent::GetAllItems() const

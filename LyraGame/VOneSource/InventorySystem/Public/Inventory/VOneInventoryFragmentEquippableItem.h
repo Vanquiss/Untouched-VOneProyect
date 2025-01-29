@@ -21,6 +21,6 @@ class LYRAGAME_API UVOneInventoryFragmentEquippableItem : public UVOneInventoryI
 	GENERATED_BODY()
 	
 public:
-	UPROPERTY(EditAnywhere, Category=VOne)
+	UPROPERTY(Blueprintable,EditAnywhere, Category=VOne)
 	TSubclassOf<UVOneEquipmentDefinition> EquipmentDefinition;
 };

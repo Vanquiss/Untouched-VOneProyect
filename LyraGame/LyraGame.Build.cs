@@ -72,7 +72,7 @@ public class LyraGame : ModuleRules
 				"ClientPilot",
 				"AudioModulation",
 				"EngineSettings",
-				"DTLSHandlerComponent",
+				"DTLSHandlerComponent", "AITestSuite", "AITestSuite",
 			}
 		);
 

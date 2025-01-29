@@ -56,7 +56,7 @@ public:
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category=Display)
 	int32 MaxStackSize = 1;
 
-	UPROPERTY()
+	UPROPERTY(BlueprintReadWrite,EditInstanceOnly,Blueprintable,Category=Display)
 	UVOneInventoryItemInstance* LastAddedInstance = nullptr;
 	
 
